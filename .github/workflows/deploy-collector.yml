@@ -1,0 +1,21 @@
+name: deploy collector
+on:
+  push:
+    branches: [main]
+    paths: [collector/stopcoder.py, .github/workflows/deploy-collector.yml]
+  workflow_dispatch:
+concurrency: deploy-collector
+permissions:
+  contents: read
+  id-token: write # proves to api.monperrus.com which repo and branch this is
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: monperrus/scripts-public/deploy-endpoint@8d814cf72d4d755f58e04ef04ac7493723b6ad6a
+        with:
+          name: stopcoder
+          path: collector/stopcoder.py
+      - name: The live endpoint answers
+        run: curl -fsS --retry 3 https://api.monperrus.com/stopcoder | grep '"ok"'
